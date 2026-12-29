@@ -1,3 +1,4 @@
+
 pipeline {
     agent {
         node {
@@ -14,45 +15,45 @@ pipeline {
         }
 
         stage('Build') {
-    steps {
-        dir('DevOps-Project-06') {
-            echo 'Building Spring Boot application'
-            sh 'mvn clean package -DskipTests'
+            steps {
+                dir('DevOps-Project-06') {
+                    echo 'Building Spring Boot application'
+                    sh 'mvn clean package -DskipTests'
+                }
+            }
         }
-    }
-}
 
         stage('Docker Build') {
             steps {
                 dir('DevOps-Project-06') {
-                        echo 'Building Docker image'
-                        sh 'docker build -t kesshav28/sample_app:2.1.2 .'
+                    echo 'Building Docker image'
+                    sh 'docker build -t kesshav28/sample_app:2.1.2 .'
                 }
-           }
+            }
         }
 
         stage('Docker Hub Publish') {
-    steps {
-        dir('DevOps-Project-06') {
-            echo 'Publishing image to Docker Hub'
-            withCredentials([
-                usernamePassword(
-                    credentialsId: 'dockerhub-cred',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_TOKEN'
-                )
-            ]) {
-                sh '''
-                    set +x
-                    echo "$DOCKER_TOKEN" | docker login \
-                        -u "$DOCKER_USER" --password-stdin
-                    docker push kesshav28/sample_app:2.1.2
-                    docker logout
-                '''
+            steps {
+                dir('DevOps-Project-06') {
+                    echo 'Publishing image to Docker Hub'
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'dockerhub-cred',
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_TOKEN'
+                        )
+                    ]) {
+                        sh '''
+                            set +x
+                            echo "$DOCKER_TOKEN" | docker login \
+                                -u "$DOCKER_USER" --password-stdin
+                            docker push kesshav28/sample_app:2.1.2
+                            docker logout
+                        '''
+                    }
+                }
             }
         }
-    }
-}
 
     post {
         success {
